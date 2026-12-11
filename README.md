@@ -121,7 +121,11 @@ npm run build
 
 ## 公開
 
-本番（workers.dev）は、今は**手元の PC から手動で公開**しています。
+**main にマージすると公開**されます（2026-12-11〜）。`.github/workflows/deploy-cloudflare.yml` が `npm test` → `npm run build` → `wrangler deploy` の順に動き、テストに落ちたら公開しません。マージが「公開してよい」という了承です。
+
+- 鍵は GitHub の Secrets の `CLOUDFLARE_API_TOKEN`（Workers 編集のみ）と `CLOUDFLARE_ACCOUNT_ID`
+- D1 の表の変更（`drizzle/`）は自動では流れません。表を変える PR は、マージの前に手で `wrangler d1 migrations apply` を流す
+- 手元から公開するとき（Actions が止まっているときなど）：
 
 ```bash
 npm test
@@ -130,7 +134,6 @@ npx wrangler deploy --config wrangler.jsonc
 ```
 
 - 戻すとき：`npx wrangler deployments list --config wrangler.jsonc` で版を確かめ、`npx wrangler rollback <版ID>`
-- `.github/workflows/deploy-cloudflare.yml`（main への push で公開）は、GitHub に鍵が未登録のため動いていません。main への取り込みと公開手順の整理は Issue #9
 
 ## 保留・通報された言葉の確認
 
