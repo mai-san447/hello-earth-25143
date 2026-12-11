@@ -1,12 +1,19 @@
 name: Deploy Cloudflare Worker
 
-# 本番の公開は、作者の PC から手動で行っている（npm run build → npx wrangler deploy）。
-# リポジトリに Cloudflare の鍵を登録していないため、main への push では動かさず、手動で起動したときだけ動かす（Issue #9）
+# main にマージしたら、テスト・ビルドを通してから Cloudflare Workers に公開する（2026-12-11〜、Issue #9）。
+# 鍵は Secrets の CLOUDFLARE_API_TOKEN（Workers 編集のみ）と CLOUDFLARE_ACCOUNT_ID。
+# 手で動かすこともできる（Actions の画面の Run workflow）。
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -18,6 +25,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # テストに落ちたら公開しない
+      - run: npm test
       - run: npm run build
       - uses: cloudflare/wrangler-action@v3
         with:
